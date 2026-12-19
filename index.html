@@ -4,6 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,">
 <title>MFC | Official Website</title>
 <style>
 *{box-sizing:border-box}
@@ -17,8 +18,9 @@ nav a{color:#222;text-decoration:none;font-weight:bold}
 button{cursor:pointer;font-weight:bold}
 .cart,.red{background:#e31837;color:white;border:0;border-radius:30px;padding:15px 25px}
 .hero{min-height:470px;padding:7%;display:flex;align-items:center;color:white;
-background:linear-gradient(90deg,#000b,#0002),
-url('https://images.unsplash.com/photo-1626645738196-c2a7c87a8f58?w=1500');
+background:linear-gradient(90deg,#000d,#0005),
+radial-gradient(circle at 78% 30%,#ffb15b 0 8%,transparent 9%),
+linear-gradient(135deg,#b71c1c 0 35%,#e31837 35% 62%,#202020 62%);
 background-size:cover;background-position:center}
 .hero h1{font-size:clamp(50px,8vw,95px);margin:0;line-height:.95}
 .hero p{font-size:23px}
@@ -37,6 +39,24 @@ box-shadow:0 3px 15px #ddd;padding-bottom:20px}
 .card button{margin:10px 18px;width:calc(100% - 36px)}
 .promo{background:#e31837;color:white;text-align:center;padding:65px 20px}
 footer{background:#202020;color:white;padding:45px 7%}
+.cart-panel{position:fixed;z-index:100001;top:0;right:0;width:min(380px,90vw);
+height:100%;padding:28px;background:white;color:#202020;
+box-shadow:-8px 0 30px #0003;transform:translateX(100%);
+transition:transform .25s ease}
+.cart-panel.open{transform:translateX(0)}
+.cart-panel h2{margin-top:0}
+.cart-close{position:absolute;top:18px;right:18px;width:40px;height:40px;
+border-radius:50%;border:0;background:#eee}
+.cart-items{display:grid;gap:12px}
+.cart-row{display:flex;justify-content:space-between;align-items:center;
+border-bottom:1px solid #eee;padding:12px 0}
+.cart-total{display:flex;justify-content:space-between;margin:24px 0;
+font-size:20px;font-weight:bold}
+.toast{position:fixed;z-index:100002;left:50%;bottom:24px;transform:translate(-50%,100px);
+background:#202020;color:white;border-radius:30px;padding:13px 22px;
+opacity:0;transition:.25s ease;pointer-events:none}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+.card.hidden{display:none}
 .flying{position:fixed;z-index:99999;width:105px;height:80px;
 background:#e31837;color:white;border:3px solid white;
 border-radius:17px;display:grid;place-items:center;
@@ -59,7 +79,7 @@ section{padding:35px 18px}
 <a href="#promocje">PROMOCJE</a>
 <a href="#onas">O NAS</a>
 </nav>
-<button class="cart" onclick="chaos()">🛒 KOSZYK <span id="count">0</span></button>
+<button class="cart" id="cartButton" type="button">🛒 KOSZYK <span id="count">0</span></button>
 </header>
 
 <div class="hero">
@@ -73,10 +93,11 @@ section{padding:35px 18px}
 <section>
 <h2>Wybierz coś dla siebie</h2>
 <div class="categories">
-<button class="category" onclick="chaos()">🍗 Kubełki</button>
-<button class="category" onclick="chaos()">🍔 Burgery</button>
-<button class="category" onclick="chaos()">🍟 Frytki</button>
-<button class="category" onclick="chaos()">🥤 Napoje</button>
+<button class="category" type="button" data-category="all">Wszystko</button>
+<button class="category" type="button" data-category="bucket">🍗 Kubełki</button>
+<button class="category" type="button" data-category="burger">🍔 Burgery</button>
+<button class="category" type="button" data-category="fries">🍟 Frytki</button>
+<button class="category" type="button" data-category="wings">🍗 Skrzydełka</button>
 </div>
 </section>
 
@@ -84,36 +105,36 @@ section{padding:35px 18px}
 <h2>Nasze menu</h2>
 <div class="products">
 
-<div class="card">
-<img src="https://images.unsplash.com/photo-1626645738196-c2a7c87a8f58?w=600">
+<div class="card" data-category="bucket">
+<img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 600 400'%3E%3Crect width='600' height='400' fill='%23f2d2a4'/%3E%3Cpath d='M150 315h300l-35-170H185z' fill='%23e31837'/%3E%3Ctext x='300' y='255' text-anchor='middle' fill='white' font-size='75' font-family='Arial' font-weight='bold'%3EMFC%3C/text%3E%3C/svg%3E" alt="MFC Bucket">
 <h3>MFC Bucket</h3>
 <p>Chrupiący kurczak dla każdego.</p>
 <div class="price">39,99 zł</div>
-<button class="red" onclick="add()">DODAJ DO KOSZYKA</button>
+<button class="red" type="button">DODAJ DO KOSZYKA</button>
 </div>
 
-<div class="card">
-<img src="https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=600">
+<div class="card" data-category="burger">
+<img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 600 400'%3E%3Crect width='600' height='400' fill='%23f5c34b'/%3E%3Crect x='145' y='210' width='310' height='55' rx='24' fill='%23b94f19'/%3E%3Crect x='145' y='145' width='310' height='55' rx='27' fill='%236fa82c'/%3E%3Crect x='145' y='270' width='310' height='48' rx='20' fill='%23fff1a6'/%3E%3C/svg%3E" alt="MFC Burger">
 <h3>MFC Burger</h3>
 <p>Soczysty burger z kurczakiem.</p>
 <div class="price">24,99 zł</div>
-<button class="red" onclick="add()">DODAJ DO KOSZYKA</button>
+<button class="red" type="button">DODAJ DO KOSZYKA</button>
 </div>
 
-<div class="card">
-<img src="https://images.unsplash.com/photo-1573080496219-bb080dd4f877?w=600">
+<div class="card" data-category="fries">
+<img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 600 400'%3E%3Crect width='600' height='400' fill='%23bde0fe'/%3E%3Cg fill='%23e31837'%3E%3Crect x='170' y='210' width='260' height='140' rx='20'/%3E%3C/g%3E%3Cg stroke='%23ffd54a' stroke-width='34' stroke-linecap='round'%3E%3Cpath d='M220 220l-15-130M280 220l5-155M340 220l35-125M390 220l55-95'/%3E%3C/g%3E%3C/svg%3E" alt="MFC Fries">
 <h3>MFC Fries</h3>
 <p>Złote, chrupiące frytki.</p>
 <div class="price">9,99 zł</div>
-<button class="red" onclick="add()">DODAJ DO KOSZYKA</button>
+<button class="red" type="button">DODAJ DO KOSZYKA</button>
 </div>
 
-<div class="card">
-<img src="https://images.unsplash.com/photo-1562967914-608f82629710?w=600">
+<div class="card" data-category="wings">
+<img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 600 400'%3E%3Crect width='600' height='400' fill='%23ef9a9a'/%3E%3Cg fill='%23a85d32' stroke='%237d3d20' stroke-width='12'%3E%3Cpath d='M170 260c0-90 90-150 170-110 40 20 55 80 20 115-45 45-140 65-190-5z'/%3E%3Cpath d='M300 250c55-70 150-70 185-15 25 40-5 85-55 90-65 8-115-20-130-75z'/%3E%3C/g%3E%3C/svg%3E" alt="MFC Wings">
 <h3>MFC Wings</h3>
 <p>Skrzydełka w panierce.</p>
 <div class="price">19,99 zł</div>
-<button class="red" onclick="add()">DODAJ DO KOSZYKA</button>
+<button class="red" type="button">DODAJ DO KOSZYKA</button>
 </div>
 
 </div>
@@ -136,21 +157,39 @@ section{padding:35px 18px}
 <p>© 2026 MFC</p>
 </footer>
 
-<audio id="music" src="mfc-song.mp3" loop></audio>
+<aside class="cart-panel" id="cartPanel" aria-label="Koszyk" aria-hidden="true">
+<button class="cart-close" id="cartClose" type="button" aria-label="Zamknij koszyk">×</button>
+<h2>Twój koszyk</h2>
+<div class="cart-items" id="cartItems"></div>
+<div class="cart-total"><span>Razem</span><span id="cartTotal">0,00 zł</span></div>
+<button class="red" id="checkoutButton" type="button">ZAMÓW</button>
+</aside>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script>
-let count=0;
-let chaosStarted=false;
-let musicMuted=false;
+const cart = new Map();
+let toastTimer;
+let soundContext;
 
 function chaos(){
-if(!chaosStarted){
-chaosStarted=true;
-const music=document.getElementById("music");
-music.volume=0.5;
-music.play().catch(()=>{});
+playTone();
+for(let i=0;i<6;i++)createLogo();
 }
-for(let i=0;i<10;i++)createLogo();
+
+function playTone(){
+try{
+soundContext ||= new (window.AudioContext || window.webkitAudioContext)();
+if(soundContext.state === "suspended") soundContext.resume();
+const oscillator=soundContext.createOscillator();
+const gain=soundContext.createGain();
+oscillator.type="square";
+oscillator.frequency.setValueAtTime(220,soundContext.currentTime);
+oscillator.frequency.exponentialRampToValueAtTime(440,soundContext.currentTime+.12);
+gain.gain.setValueAtTime(.035,soundContext.currentTime);
+gain.gain.exponentialRampToValueAtTime(.001,soundContext.currentTime+.18);
+oscillator.connect(gain);gain.connect(soundContext.destination);
+oscillator.start();oscillator.stop(soundContext.currentTime+.18);
+}catch(error){}
 }
 
 function createLogo(){
@@ -177,10 +216,74 @@ move();
 }
 
 function add(){
-count++;
-document.getElementById("count").textContent=count;
+const card=event && event.currentTarget ? event.currentTarget.closest(".card") : null;
+if(!card)return;
+const name=card.querySelector("h3").textContent;
+const price=parseFloat(card.querySelector(".price").textContent.replace(".","").replace(",","."));
+cart.set(name,(cart.get(name)||0)+1);
+card.dataset.price=price;
+updateCart();
+showToast(`${name} dodano do koszyka`);
 chaos();
 }
+
+function updateCart(){
+const count=[...cart.values()].reduce((sum,quantity)=>sum+quantity,0);
+document.getElementById("count").textContent=count;
+const items=document.getElementById("cartItems");
+items.replaceChildren();
+let total=0;
+cart.forEach((quantity,name)=>{
+const card=[...document.querySelectorAll(".card")].find(item=>item.querySelector("h3").textContent===name);
+const price=parseFloat(card.dataset.price);
+total+=quantity*price;
+const row=document.createElement("div");
+row.className="cart-row";
+row.innerHTML=`<span>${name} × ${quantity}</span><strong>${(quantity*price).toFixed(2).replace(".",",")} zł</strong>`;
+items.appendChild(row);
+});
+document.getElementById("cartTotal").textContent=`${total.toFixed(2).replace(".",",")} zł`;
+}
+
+function showToast(message){
+const toast=document.getElementById("toast");
+toast.textContent=message;
+toast.classList.add("show");
+clearTimeout(toastTimer);
+toastTimer=setTimeout(()=>toast.classList.remove("show"),1800);
+}
+
+document.querySelectorAll(".categories [data-category]").forEach(button=>{
+button.addEventListener("click",()=>{
+const category=button.dataset.category;
+if(category==="all"){
+document.querySelectorAll(".card").forEach(card=>card.classList.remove("hidden"));
+}else{
+document.querySelectorAll(".card").forEach(card=>{
+card.classList.toggle("hidden",card.dataset.category!==category);
+});
+}
+document.getElementById("menu").scrollIntoView({behavior:"smooth"});
+});
+});
+
+document.querySelectorAll(".card button").forEach(button=>button.addEventListener("click",add));
+document.getElementById("cartButton").addEventListener("click",()=>{
+const panel=document.getElementById("cartPanel");
+panel.classList.add("open");
+panel.setAttribute("aria-hidden","false");
+});
+document.getElementById("cartClose").addEventListener("click",()=>{
+const panel=document.getElementById("cartPanel");
+panel.classList.remove("open");
+panel.setAttribute("aria-hidden","true");
+});
+document.getElementById("checkoutButton").addEventListener("click",()=>{
+if(cart.size===0){showToast("Koszyk jest pusty");return;}
+showToast("Zamówienie zostało przyjęte!");
+cart.clear();
+updateCart();
+});
 </script>
 </body>
 </html>
